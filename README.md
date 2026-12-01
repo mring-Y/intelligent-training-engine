@@ -1,13 +1,23 @@
 # 智训引擎赛事提交源码
 
-2026-11-24 合并版使用官方 SDK 1.0.2 和 `contest.harness.workspace.v2` 协议。A 按 Step 7 从官方父 MLP 续训，以 Macro-F1 选择候选。B 保留父模型。C 为官方 MLP 增加稳定域输出头和低 RUL 残差模块，以 RMSE 选择候选。A 和 C 的候选均须通过独立未来标签门控。
+当前提交镜像为 `ite-contest-sdk:20261129-primary-metric-v3`。镜像使用官方 Harness SDK 1.0.2，通过 `contest.harness.workspace.v2` 运行。
 
-下载后解压源码快照，从解压目录使用 `scripts/Dockerfile.platform` 构建。该定义依赖固定的本地父镜像 `ite-ac-policy:20261115-v1`。源码快照沿用上一版已公开源码，更新了赛事运行入口所需的模块和提交协议测试。[源码快照](source-snapshot.zip)
+| 交付项 | 版本 |
+| --- | --- |
+| 镜像归档 | `ite-contest-sdk-20261129-primary-metric-v3.tar`，319,150,080 字节 |
+| 平台 | `linux/amd64` |
+| 镜像源码提交 | `d21bbe8a0237600e6862097ad1565d1c0723055c` |
+| 镜像 ID | `sha256:3b2f70f9e7d3f559b3db19dc2155629f2a337d58a6b1538cb130540fcfe3805c` |
+| tar SHA-256 | `53409194352d7640c602ca49ce05504ff9585797a8fa5e737be8dab0bc85e495` |
 
-- 镜像对应的本地源码提交为 `dd9011a45ddcc1b89ddc5d11375c52b7e9aac4c0`。
-- 原交付镜像标签为 `ite-contest-sdk:20261124-merged-v1`，镜像 ID 为 `sha256:8f0da5f8aebd2297e2e2b09574566c9e88858751721d223228b15754e731baf4`。
-- 原交付镜像在断网 Linux 上通过 940 项测试，1 项因缺少主机专用运行时而跳过。Docker tar 重载后镜像 ID 一致。
-- 公开源码快照已在断网 Linux 容器中通过 18 项 SDK 提交协议测试。
-- 源码清单记录了公开快照和原镜像各自的摘要。重建公开快照时用清单顶层的 `ite_sha256` 作为 `ITE_SOURCE_SHA256`。[源码清单](SOURCE_MANIFEST.json)
+A 按 Step 7 从官方父 MLP 续训，以 Macro-F1 选模。B 保留平台父模型。C 在官方 MLP 上使用原分布输出头和低 RUL 残差模块，以 RMSE 选模。A 和 C 的候选均须通过独立验证，提案读取当轮预算和新鲜验证 ID 容量。
 
-仓库根目录的 `harness.py`、`contest_submission.py`、`Dockerfile.platform` 和 `contest-contract.json` 提供入口预览。平台运行命令为 `python3 /app/harness.py describe`、`train` 或 `predict`。历史 SDK 接入记录见 [SDK 修复报告](SDK_FIX_RESULTS.md)。
+最后一次企业赛试运行使用本镜像完成 A、B、C 各 10 轮。
+
+## 源码与运行入口
+
+源码 ZIP 包含与交付镜像匹配的运行模块、赛事入口和相关回归测试。源码清单记录 ZIP 的 SHA-256、逐文件校验值和镜像身份。该镜像此前已经过 `docker load` 及 SDK 入口核验，Windows 与断网 Linux 各通过 76 项回归。[下载源码 ZIP](source-snapshot.zip) · [源码与镜像校验清单](SOURCE_MANIFEST.json)
+
+v3 的直接父镜像为 `ite-contest-sdk:20261129-a-proposal-context-v1`，摘要见校验清单。源码 ZIP 内的 `scripts/Dockerfile.platform` 提供完整平台镜像的构建入口。
+
+容器入口为 `python3 /app/harness.py`，支持 `describe`、`train` 和 `predict`。根目录提供 SDK 入口和协议配置预览。[协议配置](contest-contract.json) · [历史 SDK 接入记录](SDK_FIX_RESULTS.md)
